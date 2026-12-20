@@ -1,0 +1,13 @@
+.env*
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.sqlite3*
+*.csv
+*.html
+*.json
+!config.example.json
+reports/
+output/
+.ruff_cache/

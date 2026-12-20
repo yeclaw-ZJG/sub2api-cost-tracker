@@ -1,0 +1,7 @@
+{
+  "interval_seconds": 60,
+  "groups": [
+    {"group_id": 1, "account_id": 10, "max_rate": "2.5000", "enabled": true},
+    {"group_id": 2, "account_id": 11, "max_rate": "3.0000", "enabled": false}
+  ]
+}
