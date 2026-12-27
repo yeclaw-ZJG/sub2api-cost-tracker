@@ -16,7 +16,7 @@ $check$;
 
 CREATE TABLE public.groups (
     id bigint PRIMARY KEY, platform text, status text DEFAULT 'active',
-    image_price_8k numeric(20,8),
+    image_price_8k numeric(20,8), search_price_per_1k numeric(20,8),
     rate_multiplier numeric(10,4), profit_control_enabled boolean DEFAULT true,
     subscription_type text DEFAULT 'standard', updated_at timestamptz, deleted_at timestamptz
 );
@@ -60,7 +60,7 @@ BEGIN
     IF actual IS DISTINCT FROM wanted THEN RAISE EXCEPTION 'Expected %, got %',wanted,actual; END IF;
 END;
 $$;
-INSERT INTO public.groups(id,platform,rate_multiplier,image_price_8k) VALUES(1,'openai',1.25,0.8125);
+INSERT INTO public.groups(id,platform,rate_multiplier,image_price_8k,search_price_per_1k) VALUES(1,'openai',1.25,0.8125,3.75);
 INSERT INTO public.accounts(id,platform) VALUES(10,'openai'),(11,'openai');
 INSERT INTO public.account_groups VALUES(10,1);
 INSERT INTO yeclaw_cost.policy(group_id,account_id,max_rate,enabled) VALUES(1,10,2.5,true);
@@ -89,5 +89,6 @@ SELECT public.expect((SELECT rate_multiplier::text FROM public.groups),'1.5000')
 SELECT public.expect((SELECT count(*)::text FROM public.scheduler_outbox),'1');
 SELECT public.expect((SELECT count(*)::text FROM public.auth_cache_invalidation_outbox),'1');
 SELECT public.expect((SELECT image_price_8k::text FROM public.groups WHERE id=1),'0.81250000');
+SELECT public.expect((SELECT search_price_per_1k::text FROM public.groups WHERE id=1),'3.75000000');
 ROLLBACK;
 \echo 'OK - disposable price-policy checks complete, database changes rolled back.'
