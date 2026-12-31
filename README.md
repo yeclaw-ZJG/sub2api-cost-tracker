@@ -2,27 +2,27 @@
 
 # Sub2API 上游成本追踪与自动调价系统
 
-**v0.2.33**　[下载独立 ZIP](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/download/v0.2.33/sub2api-cost-tracker-v0.2.33.zip) · [SHA-256](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/download/v0.2.33/sub2api-cost-tracker-v0.2.33.zip.sha256) · [发布记录](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/tag/v0.2.33)
+**v0.2.34**　[下载独立 ZIP](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/download/v0.2.34/sub2api-cost-tracker-v0.2.34.zip) · [SHA-256](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/download/v0.2.34/sub2api-cost-tracker-v0.2.34.zip.sha256) · [发布记录](https://github.com/yeclaw-ZJG/sub2api-cost-tracker/releases/tag/v0.2.34)
 
 下载 ZIP 和同名校验文件，在两份文件所在的目录执行以下命令。后面的示例均从解压后的项目目录运行。
 
 ```sh
 set -eu
-sha256sum -c sub2api-cost-tracker-v0.2.33.zip.sha256
-unzip sub2api-cost-tracker-v0.2.33.zip
-cd sub2api-cost-tracker-v0.2.33
+sha256sum -c sub2api-cost-tracker-v0.2.34.zip.sha256
+unzip sub2api-cost-tracker-v0.2.34.zip
+cd sub2api-cost-tracker-v0.2.34
 sha256sum -c SHA256SUMS
 ```
 
-自动调价只更新分组基础倍率。已验证 8K 图片和联网搜索单价均保持原值。升级前先暂停定时任务，保留规则、基线和审计记录，使用原配置预览。已有安装无需重跑安装 SQL。
+保留自动调价规则、基线及审计记录。已在官方 309 条迁移的数据库验证调价只改变分组基础倍率，8K 图片单价和联网搜索单价保持不变。已有安装无需重跑安装 SQL。
 
 跟踪上游基础成本倍率，用首次确认的售价与成本比例计算目标售价。上游涨价时按规则提高分组基础倍率，上游降价时保留售价。提供命令行预览、自动执行、成本历史和调价审计。
 
 **默认只读预览。** 只有明确执行 `--apply` 才允许改价，必须同时满足数据库已登记、配置一致、分组利润控制已开启、账号唯一、探测有效和售价未超限等条件。
 
-适配 Sub2API v0.2.33，使用原生上游计费探测和成本同步结果，不额外向上游发请求。无需替换 Sub2API 可执行文件或安装其他 yeclaw 扩展。正式安装会创建数据库对象，先在独立测试库验证。
+适配 Sub2API v0.2.34，使用原生上游计费探测和成本同步结果，不额外向上游发请求。无需替换 Sub2API 可执行文件或安装其他 yeclaw 扩展。正式安装会创建数据库对象，先在独立测试库验证。
 
-## 从 v0.1.0 或 v0.2.32 更新
+## 从 v0.1.0、v0.2.32 或 v0.2.33 更新
 
 保留现有数据库对象和私有配置。确认旧任务已经停下，在新目录安装依赖并使用原运行角色和配置执行 `--preview`。对照 `--history` 核实成本来源、限价和当前售价，再恢复唯一的执行进程。`--install` 只供首次安装。`lab.sql` 只能在空白测试库运行。
 
@@ -150,6 +150,6 @@ PGUSER=pricing_worker python tracker.py ../private/pricing.json --apply --loop
 
 ## 验证范围
 
-15 项离线单测，空库脚本 18 个 SQL 断言。在官方 308 份迁移构建的 PostgreSQL 17 临时数据库中完成 72 项检查，包括受限角色、开关切换、超限、过期、多账号、人工定价、审计失败回滚、8K 和搜索单价保留、停用和 24 个并发执行任务。一次成本变化只写入一条调价事件。测试使用合成数据和本地临时库。
+15 项离线单测，空库脚本 18 个 SQL 断言。在官方 309 份迁移构建的 PostgreSQL 17 临时数据库中完成 72 项检查，包括受限角色、开关切换、超限、过期、多账号、人工定价、审计失败回滚、8K 和搜索单价保留、停用和 24 个并发执行任务。一次成本变化只写入一条调价事件。测试使用合成数据和本地临时库。
 
 [策略代码](install.sql) · [执行脚本](tracker.py) · [停用脚本](detach.sql) · [来源和许可](NOTICE.md)
